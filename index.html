@@ -1,0 +1,2281 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🍓 健康藥知道 | 居家用藥提醒與追蹤</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@400;500;700;900&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --berry-pink: #ff85a2;
+            --berry-bright: #ff477e;
+            --berry-soft: #ffe6ed;
+            --cream-bg: #fff5f8;
+            --custard-yellow: #fff8d6;
+            --mint-green: #e2f9e5;
+            --lavender-soft: #f3e8ff;
+            --sky-soft: #e6f4ff;
+            --danger-bg: #ffe5ec;
+            --danger-text: #a4133c;
+            --text-cookie: #5c3e35;
+            --text-soft: #8d6e63;
+            --border-candy: #ffb6c1;
+            --radius-bubble: 26px;
+            --radius-card: 20px;
+            --shadow-pop: 0 12px 28px rgba(255, 118, 151, 0.18);
+            --shadow-hover: 0 16px 32px rgba(255, 71, 126, 0.25);
+        }
+
+        * {
+            box-sizing: border-box;
+            transition: all 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        body {
+            font-family: 'Zen Maru Gothic', -apple-system, BlinkMacSystemFont, sans-serif;
+            background-color: var(--cream-bg);
+            background-image:
+                radial-gradient(#ffccd5 1.5px, transparent 1.5px),
+                radial-gradient(#ffccd5 1.5px, var(--cream-bg) 1.5px);
+            background-size: 28px 28px;
+            background-position: 0 0, 14px 14px;
+            color: var(--text-cookie);
+            margin: 0;
+            padding: 18px 14px 96px;
+            min-height: 100vh;
+        }
+
+        .mode-toolbar {
+            max-width: 1380px;
+            margin: 0 auto 14px;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            background: rgba(255, 255, 255, 0.96);
+            border: 2px solid var(--border-candy);
+            border-radius: 18px;
+            padding: 10px 16px;
+            box-shadow: 0 6px 18px rgba(255, 118, 151, 0.12);
+        }
+
+        .mode-label {
+            font-size: 12.5px;
+            font-weight: 900;
+            color: var(--text-soft);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .mode-buttons {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .mode-btn {
+            border: 2px solid #ffd6e0;
+            background: #fff9fa;
+            color: var(--text-cookie);
+            padding: 8px 14px;
+            border-radius: 14px;
+            font-family: inherit;
+            font-size: 12.5px;
+            font-weight: 900;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            min-height: 38px;
+        }
+
+        .mode-btn.active {
+            background: linear-gradient(135deg, #ff85a2, #ff477e);
+            color: #fff;
+            border-color: var(--berry-bright);
+        }
+
+        .app-shell {
+            max-width: 1380px;
+            margin: 0 auto;
+            display: flex;
+            flex-direction: column;
+            gap: 18px;
+        }
+
+        body.phone-preview {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding-top: 14px;
+        }
+
+        body.phone-preview .mode-toolbar {
+            width: 100%;
+            max-width: 440px;
+        }
+
+        body.phone-preview .app-shell {
+            width: min(393px, 100%);
+            max-width: 100%;
+            background: #fff5f8;
+            border: 8px solid #3a2d2d;
+            border-radius: 42px;
+            padding: 14px 12px 84px;
+            box-shadow: 0 24px 60px rgba(60, 35, 35, 0.25);
+            position: relative;
+        }
+
+        body.phone-preview .app-shell::before {
+            content: "健康藥知道";
+            display: block;
+            width: 126px;
+            height: 22px;
+            line-height: 22px;
+            text-align: center;
+            font-size: 10.5px;
+            font-weight: 900;
+            color: #ffd6e0;
+            background: #2b2121;
+            border-radius: 12px;
+            margin: 0 auto 10px;
+        }
+
+        body.phone-preview .card { padding: 15px; border-radius: 22px; }
+        body.phone-preview .brand-title { font-size: 18px; }
+        body.phone-preview .kpi-row,
+        body.phone-preview .grid-2,
+        body.phone-preview .form-grid,
+        body.phone-preview .med-grid {
+            grid-template-columns: 1fr;
+        }
+
+        body.phone-preview .nav-tabs { display: none; }
+
+        .bottom-nav {
+            display: none;
+        }
+
+        body.phone-preview .bottom-nav {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 4px;
+            position: sticky;
+            bottom: 8px;
+            background: rgba(255, 255, 255, 0.96);
+            border: 2.5px solid var(--border-candy);
+            border-radius: 22px;
+            padding: 6px;
+            box-shadow: 0 10px 24px rgba(255, 71, 126, 0.22);
+            z-index: 50;
+        }
+
+        @media (max-width: 768px) {
+            .nav-tabs { display: none; }
+            .bottom-nav {
+                display: grid;
+                grid-template-columns: repeat(4, 1fr);
+                gap: 4px;
+                position: fixed;
+                left: 10px;
+                right: 10px;
+                bottom: 10px;
+                background: rgba(255, 255, 255, 0.97);
+                border: 2.5px solid var(--border-candy);
+                border-radius: 22px;
+                padding: 6px;
+                box-shadow: 0 10px 24px rgba(255, 71, 126, 0.22);
+                z-index: 50;
+            }
+        }
+
+        .bottom-nav-btn {
+            border: none;
+            background: transparent;
+            border-radius: 16px;
+            padding: 7px 4px;
+            font-family: inherit;
+            font-size: 11px;
+            font-weight: 900;
+            color: var(--text-soft);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 3px;
+            cursor: pointer;
+        }
+
+        .bottom-nav-btn.active {
+            background: linear-gradient(135deg, #ff85a2, #ff477e);
+            color: #fff;
+        }
+
+        .card {
+            background: rgba(255, 255, 255, 0.98);
+            border: 3px solid var(--border-candy);
+            border-radius: var(--radius-bubble);
+            padding: 22px 26px;
+            box-shadow: var(--shadow-pop);
+        }
+
+        .top-header {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .brand-box {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .brand-logo {
+            width: 56px;
+            height: 56px;
+            border-radius: 22px;
+            background: linear-gradient(135deg, #ff9ebb, #ff477e);
+            color: #fff;
+            font-size: 25px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 8px 18px rgba(255, 71, 126, 0.32);
+            flex-shrink: 0;
+        }
+
+        .brand-title {
+            margin: 0;
+            font-size: 22px;
+            font-weight: 900;
+            color: var(--text-cookie);
+        }
+
+        .brand-sub {
+            margin: 3px 0 0;
+            font-size: 12.5px;
+            color: var(--text-soft);
+            font-weight: 700;
+        }
+
+        .header-controls {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .profile-switcher {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            background: #fff6f8;
+            padding: 5px;
+            border-radius: 18px;
+            border: 2px solid #ffd6e0;
+        }
+
+        .profile-chip {
+            border: none;
+            background: transparent;
+            padding: 8px 13px;
+            border-radius: 14px;
+            font-family: inherit;
+            font-size: 12.5px;
+            font-weight: 900;
+            color: var(--text-cookie);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            min-height: 36px;
+        }
+
+        .profile-chip.active {
+            background: linear-gradient(135deg, #ff85a2, #ff477e);
+            color: #fff;
+            box-shadow: 0 4px 12px rgba(255, 71, 126, 0.3);
+        }
+
+        .btn {
+            border: none;
+            border-radius: 16px;
+            padding: 10px 16px;
+            font-family: inherit;
+            font-size: 13px;
+            font-weight: 900;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 7px;
+            text-decoration: none;
+            min-height: 40px;
+        }
+
+        .btn:active { transform: scale(0.97); }
+        .btn-primary { background: linear-gradient(135deg, #ff85a2, #ff477e); color: #fff; box-shadow: 0 5px 14px rgba(255, 71, 126, 0.28); }
+        .btn-soft { background: #fff0f4; color: var(--berry-bright); border: 2px solid var(--border-candy); }
+        .btn-mint { background: var(--mint-green); color: #1b4332; border: 2px solid #95d5b2; }
+        .btn-lavender { background: var(--lavender-soft); color: #6b21a8; border: 2px solid #e9d5ff; }
+        .btn-sm { padding: 7px 12px; font-size: 12px; border-radius: 13px; min-height: 36px; }
+
+        .quick-profile-card {
+            background: linear-gradient(135deg, #fff9fa, #fff0f5);
+            border: 2.5px solid #ff85a2;
+            border-radius: var(--radius-card);
+            padding: 18px 20px;
+        }
+
+        .quick-profile-top {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 12px;
+        }
+
+        .viewing-badge {
+            background: var(--berry-bright);
+            color: #fff;
+            padding: 5px 12px;
+            border-radius: 999px;
+            font-size: 12px;
+            font-weight: 900;
+        }
+
+        .patient-meta {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            align-items: center;
+            margin-bottom: 8px;
+        }
+
+        .info-pill {
+            background: #fff;
+            border: 1.5px solid #ffd6e0;
+            border-radius: 14px;
+            padding: 6px 12px;
+            font-size: 12.5px;
+            font-weight: 700;
+        }
+
+        .alert-pill {
+            background: var(--danger-bg);
+            border: 2px solid #ff758f;
+            color: var(--danger-text);
+            border-radius: 14px;
+            padding: 6px 12px;
+            font-size: 12.5px;
+            font-weight: 900;
+        }
+
+        .abnormality-banner {
+            display: none;
+            background: var(--danger-bg);
+            border: 2.5px solid #ff477e;
+            color: var(--danger-text);
+            border-radius: 16px;
+            padding: 12px 16px;
+            font-size: 13px;
+            font-weight: 900;
+            line-height: 1.6;
+        }
+
+        .abnormality-banner.show { display: block; }
+
+        .nav-tabs {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .nav-tab {
+            background: #fff;
+            border: 2.5px solid #ffe3eb;
+            border-radius: 18px;
+            padding: 10px 16px;
+            font-family: inherit;
+            font-size: 13.5px;
+            font-weight: 900;
+            color: var(--text-cookie);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .nav-tab.active {
+            background: linear-gradient(135deg, #ff85a2, #ff477e);
+            color: #fff;
+            border-color: var(--berry-bright);
+            box-shadow: 0 6px 16px rgba(255, 71, 126, 0.28);
+        }
+
+        .tab-pane { display: none; }
+        .tab-pane.active { display: block; }
+
+        .grid-2 {
+            display: grid;
+            grid-template-columns: 1.2fr 1fr;
+            gap: 20px;
+        }
+
+        .kpi-row {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 14px;
+            margin-bottom: 18px;
+        }
+
+        .kpi-card {
+            background: #fff9fa;
+            border: 2px solid #ffe3eb;
+            border-radius: 20px;
+            padding: 15px 16px;
+        }
+
+        .kpi-label {
+            font-size: 12px;
+            font-weight: 700;
+            color: var(--text-soft);
+        }
+
+        .kpi-val {
+            font-size: 22px;
+            font-weight: 900;
+            color: var(--text-cookie);
+            margin: 4px 0;
+        }
+
+        .kpi-note {
+            font-size: 11.5px;
+            font-weight: 700;
+            color: var(--berry-bright);
+        }
+
+        .med-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+            gap: 16px;
+        }
+
+        .med-card {
+            background: #fff;
+            border: 2.5px solid #ffe3eb;
+            border-radius: 22px;
+            padding: 18px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .med-card:hover {
+            border-color: var(--berry-pink);
+            box-shadow: var(--shadow-hover);
+            transform: translateY(-2px);
+        }
+
+        .med-name {
+            margin: 0;
+            font-size: 16px;
+            font-weight: 900;
+            color: var(--text-cookie);
+        }
+
+        .med-generic {
+            font-size: 12px;
+            color: var(--text-soft);
+            font-weight: 700;
+            margin-top: 2px;
+        }
+
+        .tag-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+        }
+
+        .tag {
+            font-size: 11.5px;
+            font-weight: 900;
+            padding: 3px 10px;
+            border-radius: 12px;
+        }
+
+        .tag-pink { background: #fff0f4; color: #c9184a; border: 1px solid #ffb6c1; }
+        .tag-yellow { background: var(--custard-yellow); color: #7f4f24; border: 1px solid #ffe066; }
+        .tag-mint { background: var(--mint-green); color: #1b4332; border: 1px solid #95d5b2; }
+        .tag-lavender { background: var(--lavender-soft); color: #6b21a8; border: 1px solid #e9d5ff; }
+        .tag-sky { background: var(--sky-soft); color: #0c4a6e; border: 1px solid #bae6fd; }
+        .tag-danger { background: var(--danger-bg); color: var(--danger-text); border: 1px solid #ff758f; }
+
+        .med-detail-box {
+            background: #fff9fa;
+            border: 1.5px dashed #ffd6e0;
+            border-radius: 15px;
+            padding: 10px 12px;
+            font-size: 12.5px;
+            line-height: 1.55;
+        }
+
+        .med-link-bar {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            background: #fdf7ff;
+            border: 1.5px solid #edd9ff;
+            border-radius: 14px;
+            padding: 8px 12px;
+            font-size: 12px;
+        }
+
+        .query-link {
+            color: #7e22ce;
+            font-weight: 900;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            word-break: break-all;
+        }
+
+        .query-link:hover {
+            text-decoration: underline;
+            color: var(--berry-bright);
+        }
+
+        .med-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: auto;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        .form-group.full { grid-column: 1 / -1; }
+
+        label {
+            font-size: 12px;
+            font-weight: 900;
+            color: var(--text-cookie);
+        }
+
+        input, select, textarea {
+            width: 100%;
+            padding: 10px 12px;
+            border: 2px solid #ffe3eb;
+            border-radius: 14px;
+            font-family: inherit;
+            font-size: 13px;
+            font-weight: 700;
+            color: var(--text-cookie);
+            background: #fff;
+            outline: none;
+        }
+
+        input:focus, select:focus, textarea:focus {
+            border-color: var(--berry-pink);
+            box-shadow: 0 0 0 3px rgba(255, 133, 162, 0.18);
+        }
+
+        .live-calc-box {
+            background: #fff9fa;
+            border: 2px solid #ffd6e0;
+            border-radius: 14px;
+            padding: 10px 12px;
+            font-size: 12px;
+            font-weight: 900;
+            color: var(--berry-bright);
+        }
+
+        .error-banner {
+            display: none;
+            background: #fff0f3;
+            border: 2px solid #ff477e;
+            color: #a4133c;
+            border-radius: 14px;
+            padding: 10px 12px;
+            font-size: 12.5px;
+            font-weight: 900;
+        }
+
+        .error-banner.show { display: block; }
+
+        .table-wrap {
+            overflow-x: auto;
+            border-radius: 18px;
+            border: 2px solid #ffe3eb;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 12.5px;
+            background: #fff;
+        }
+
+        th, td {
+            padding: 10px 12px;
+            text-align: left;
+            border-bottom: 1.5px solid #fff0f4;
+            vertical-align: top;
+        }
+
+        th {
+            background: #fff5f8;
+            font-weight: 900;
+            color: var(--berry-bright);
+            white-space: nowrap;
+        }
+
+        .check-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+            background: #fff9fa;
+            border: 1.5px solid #ffd6e0;
+            border-radius: 14px;
+            padding: 10px 12px;
+            font-size: 12.5px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .check-item input[type="checkbox"] {
+            width: 18px;
+            height: 18px;
+            margin: 1px 0 0;
+            flex-shrink: 0;
+        }
+
+        .modal-backdrop {
+            position: fixed;
+            inset: 0;
+            background: rgba(92, 62, 53, 0.42);
+            backdrop-filter: blur(3px);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 18px;
+            z-index: 999;
+        }
+
+        .modal-backdrop.open { display: flex; }
+
+        .modal-card {
+            width: 100%;
+            max-width: 660px;
+            max-height: 90vh;
+            overflow-y: auto;
+            background: #fff;
+            border: 3px solid var(--border-candy);
+            border-radius: 26px;
+            padding: 24px;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.2);
+        }
+
+        .modal-head {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 2px dashed #ffd6e0;
+            padding-bottom: 12px;
+            margin-bottom: 16px;
+        }
+
+        .modal-head h3 {
+            margin: 0;
+            font-size: 18px;
+            font-weight: 900;
+        }
+
+        .close-btn {
+            border: none;
+            background: #fff0f4;
+            color: var(--berry-bright);
+            width: 34px;
+            height: 34px;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: 900;
+            cursor: pointer;
+        }
+
+        .sbar-box {
+            background: #fff9fa;
+            border: 2px dashed var(--border-candy);
+            border-radius: 18px;
+            padding: 16px;
+            white-space: pre-wrap;
+            font-size: 13px;
+            line-height: 1.7;
+            font-weight: 700;
+        }
+
+        .disclaimer-footer {
+            text-align: center;
+            font-size: 12px;
+            color: var(--text-soft);
+            font-weight: 700;
+            padding: 8px 12px;
+        }
+
+        @media (max-width: 1024px) {
+            .grid-2, .kpi-row { grid-template-columns: 1fr; }
+            .form-grid { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+    <div class="mode-toolbar">
+        <div class="mode-label">
+            <i class="fas fa-display" style="color:var(--berry-bright);"></i>
+            <span>健康藥知道 • 預覽模式：</span>
+            <span id="modeDesc">目前為桌面寬版模式</span>
+        </div>
+        <div class="mode-buttons">
+            <button class="mode-btn active" id="btnDesktopMode" onclick="setPreviewMode('desktop')">
+                <i class="fas fa-desktop"></i> 桌面寬版
+            </button>
+            <button class="mode-btn" id="btnPhoneMode" onclick="setPreviewMode('phone')">
+                <i class="fas fa-mobile-screen-button"></i> 手機預覽 (393px)
+            </button>
+        </div>
+    </div>
+
+    <div class="app-shell" id="appShell">
+        <header class="card top-header">
+            <div class="brand-box">
+                <div class="brand-logo"><i class="fas fa-house-medical"></i></div>
+                <div>
+                    <h1 class="brand-title">健康藥知道</h1>
+                    <div class="brand-sub">居家用藥提醒與追蹤 • 草莓奶油甜點版</div>
+                </div>
+            </div>
+            <div class="header-controls">
+                <div class="profile-switcher" id="profileSwitcher"></div>
+                <button class="btn btn-mint btn-sm" onclick="openAddProfileModal()"><i class="fas fa-user-plus"></i> 新增家人</button>
+                <button class="btn btn-primary btn-sm" onclick="openEditProfileModal()"><i class="fas fa-user-pen"></i> 填寫／修改個人資料</button>
+                <button class="btn btn-soft btn-sm" onclick="exportCsvLogs()"><i class="fas fa-file-excel"></i> 匯出 CSV</button>
+                <button class="btn btn-lavender btn-sm" onclick="exportJsonBackup()"><i class="fas fa-download"></i> 匯出 JSON</button>
+                <label class="btn btn-soft btn-sm" style="margin:0; cursor:pointer;">
+                    <i class="fas fa-upload"></i> 還原 JSON
+                    <input type="file" accept=".json,application/json" onchange="importJsonBackup(event)" style="display:none;">
+                </label>
+            </div>
+        </header>
+
+        <!-- Direct Entry Personal Profile Card -->
+        <section class="card quick-profile-card" id="quickProfileCard"></section>
+
+        <!-- Abnormality Alert Banner -->
+        <section class="abnormality-banner" id="abnormalityBanner"></section>
+
+        <nav class="nav-tabs">
+            <button class="nav-tab active" data-tab="meds" onclick="switchTab('meds')"><i class="fas fa-capsules"></i> 居家藥單與查詢</button>
+            <button class="nav-tab" data-tab="logs" onclick="switchTab('logs')"><i class="fas fa-heart-pulse"></i> 用藥與居家量測</button>
+            <button class="nav-tab" data-tab="interactions" onclick="switchTab('interactions')"><i class="fas fa-shield-virus"></i> 交互作用與慢箋</button>
+            <button class="nav-tab" data-tab="clinic" onclick="switchTab('clinic')"><i class="fas fa-notes-medical"></i> 回診小卡與操作紀錄</button>
+        </nav>
+
+        <!-- TAB 1: Home Medications -->
+        <section class="tab-pane active" id="tab-meds">
+            <div class="kpi-row" id="kpiRow"></div>
+            <div class="card">
+                <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; margin-bottom:16px;">
+                    <div>
+                        <h2 style="margin:0; font-size:18px; font-weight:900;">💊 居家用藥與保健品清單</h2>
+                        <div style="font-size:12.5px; color:var(--text-soft); font-weight:700; margin-top:3px;">
+                            輸入或選取常見藥品名稱可自動帶入適應症、外觀與高警訊提醒及查詢連結（僅支援 https:// 網址）。
+                        </div>
+                    </div>
+                    <div style="display:flex; flex-wrap:wrap; gap:8px;">
+                        <select id="medCategoryFilter" onchange="renderMeds()" style="width:auto;">
+                            <option value="all">全部類別</option>
+                            <option value="處方藥">處方藥</option>
+                            <option value="保健食品">保健食品</option>
+                            <option value="中藥">中藥</option>
+                            <option value="指示成藥">指示成藥</option>
+                        </select>
+                        <button class="btn btn-primary btn-sm" onclick="openAddMedModal()"><i class="fas fa-plus"></i> 新增藥品</button>
+                    </div>
+                </div>
+                <div class="med-grid" id="medGrid"></div>
+            </div>
+        </section>
+
+        <!-- TAB 2: Intake & Home Vitals -->
+        <section class="tab-pane" id="tab-logs">
+            <div class="grid-2">
+                <div class="card">
+                    <h2 style="margin:0 0 14px; font-size:17px; font-weight:900;">🩸 登錄服藥與居家量測（血壓／心跳／體溫／疼痛）</h2>
+                    <form id="intakeForm" onsubmit="submitIntakeLog(event)" class="form-grid" novalidate>
+                        <div class="form-group full">
+                            <label>選擇或自由輸入藥品名稱 *</label>
+                            <input type="text" id="logMedName" list="savedMedDatalist" required placeholder="可直接輸入藥品名稱，或從下方已建檔藥品點選">
+                            <datalist id="savedMedDatalist"></datalist>
+                        </div>
+                        <div class="form-group">
+                            <label>服藥狀態</label>
+                            <select id="logStatus">
+                                <option value="已準時服用">已準時服用</option>
+                                <option value="延遲服用">延遲服用</option>
+                                <option value="漏服">漏服</option>
+                                <option value="PRN 需要時服用">PRN 需要時服用</option>
+                                <option value="暫停服用">暫停服用</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>服藥／量測時間（台灣當地時間）</label>
+                            <input type="datetime-local" id="logTime" required>
+                        </div>
+                        <div class="form-group">
+                            <label>收縮壓 SBP (mmHg)</label>
+                            <input type="number" id="logSbp" min="50" max="280" placeholder="例：128" oninput="updateLiveBpCalc()">
+                        </div>
+                        <div class="form-group">
+                            <label>舒張壓 DBP (mmHg)</label>
+                            <input type="number" id="logDbp" min="30" max="180" placeholder="例：78" oninput="updateLiveBpCalc()">
+                        </div>
+                        <div class="form-group full">
+                            <div class="live-calc-box" id="liveBpCalc">
+                                即時血壓計算：輸入收縮壓與舒張壓後自動算 PP（SBP − DBP）與近似 MAP（DBP + PP ÷ 3）
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label>心跳 HR (bpm)</label>
+                            <input type="number" id="logHr" min="25" max="240" placeholder="例：72">
+                        </div>
+                        <div class="form-group">
+                            <label>體溫 BT (°C)</label>
+                            <input type="number" step="0.1" id="logBt" min="33" max="43" placeholder="例：36.6">
+                        </div>
+                        <div class="form-group">
+                            <label>疼痛指數 NRS (0–10 分)</label>
+                            <input type="number" id="logNrs" min="0" max="10" placeholder="0 表示無痛，10 表示最痛">
+                        </div>
+                        <div class="form-group">
+                            <label>備註 / 身體反應</label>
+                            <input type="text" id="logNote" placeholder="例：飯後 15 分鐘吃，無頭暈">
+                        </div>
+                        <div class="form-group full">
+                            <div class="error-banner" id="intakeErrorBanner"></div>
+                        </div>
+                        <div class="form-group full">
+                            <button type="submit" class="btn btn-primary"><i class="fas fa-check-circle"></i> 儲存居家紀錄</button>
+                        </div>
+                    </form>
+                </div>
+
+                <div class="card">
+                    <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px; margin-bottom:10px;">
+                        <h2 style="margin:0; font-size:17px; font-weight:900;">📈 居家血壓趨勢（SBP / DBP）</h2>
+                        <select id="bpRangeSelect" onchange="renderBpTrend()" style="width:auto; padding:6px 10px; font-size:12px;">
+                            <option value="7">近 7 天</option>
+                            <option value="30">近 30 天</option>
+                            <option value="all" selected>全部紀錄</option>
+                        </select>
+                    </div>
+                    <div id="bpSummaryBox" class="med-detail-box" style="margin-bottom:12px;">尚無血壓紀錄</div>
+                    <svg id="bpTrendSvg" viewBox="0 0 420 175" style="width:100%; height:auto; background:#fff9fa; border:2px solid #ffe3eb; border-radius:16px; margin-bottom:14px;"></svg>
+
+                    <h3 style="margin:0 0 10px; font-size:15px; font-weight:900;">📋 近期服藥與量測紀錄</h3>
+                    <div class="table-wrap">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>時間</th>
+                                    <th>藥品</th>
+                                    <th>狀態</th>
+                                    <th>量測數值</th>
+                                    <th>備註</th>
+                                </tr>
+                            </thead>
+                            <tbody id="intakeTableBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- TAB 3: Interactions & Chronic Refills -->
+        <section class="tab-pane" id="tab-interactions">
+            <div class="grid-2">
+                <div class="card">
+                    <h2 style="margin:0 0 10px; font-size:17px; font-weight:900;">🔬 個人化交互作用比對</h2>
+                    <p style="font-size:12.5px; color:var(--text-soft); font-weight:700; margin-top:0;">
+                        依目前家庭成員藥單比對常見食物或併用藥風險；無法確認或需個別評估者標示「需藥師確認」。
+                    </p>
+                    <div id="interactionList" style="display:flex; flex-direction:column; gap:12px;"></div>
+                </div>
+                <div class="card">
+                    <h2 style="margin:0 0 10px; font-size:17px; font-weight:900;">🗓️ 慢箋領藥與庫存追蹤</h2>
+                    <div id="refillList" style="display:flex; flex-direction:column; gap:12px;"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- TAB 4: Clinic Card & Audit Logs -->
+        <section class="tab-pane" id="tab-clinic">
+            <div class="grid-2">
+                <div class="card">
+                    <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px; margin-bottom:12px;">
+                        <h2 style="margin:0; font-size:17px; font-weight:900;">🩺 回診溝通摘要</h2>
+                        <div style="display:flex; gap:8px;">
+                            <button class="btn btn-primary btn-sm" onclick="copyClinicCard()"><i class="far fa-copy"></i> 複製</button>
+                            <button class="btn btn-soft btn-sm" onclick="window.print()"><i class="fas fa-print"></i> 列印</button>
+                        </div>
+                    </div>
+                    <div class="sbar-box" id="clinicCardBox"></div>
+                </div>
+                <div class="card">
+                    <h2 style="margin:0 0 12px; font-size:17px; font-weight:900;">🕒 操作紀錄</h2>
+                    <div class="table-wrap">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>時間（台灣）</th>
+                                    <th>對象</th>
+                                    <th>操作內容</th>
+                                </tr>
+                            </thead>
+                            <tbody id="auditTableBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Bottom Navigation for Mobile -->
+        <nav class="bottom-nav">
+            <button class="bottom-nav-btn active" data-tab="meds" onclick="switchTab('meds')">
+                <i class="fas fa-capsules"></i><span>藥單</span>
+            </button>
+            <button class="bottom-nav-btn" data-tab="logs" onclick="switchTab('logs')">
+                <i class="fas fa-heart-pulse"></i><span>量測</span>
+            </button>
+            <button class="bottom-nav-btn" data-tab="interactions" onclick="switchTab('interactions')">
+                <i class="fas fa-shield-virus"></i><span>安全</span>
+            </button>
+            <button class="bottom-nav-btn" data-tab="clinic" onclick="switchTab('clinic')">
+                <i class="fas fa-notes-medical"></i><span>摘要</span>
+            </button>
+        </nav>
+
+        <footer class="disclaimer-footer">
+            ※ 健康藥知道為居家用藥提醒與健康紀錄輔助工具，內建警示門檻與交互作用比對僅供參考，實際用藥與身體不適請以藥袋仿單及醫師、藥師指示為準。
+        </footer>
+    </div>
+
+    <!-- Modal 1: Profile -->
+    <div class="modal-backdrop" id="profileModal">
+        <div class="modal-card">
+            <div class="modal-head">
+                <h3 id="profileModalTitle"><i class="fas fa-user-pen"></i> 填寫／修改個人資料</h3>
+                <button class="close-btn" onclick="closeModal('profileModal')">&times;</button>
+            </div>
+            <form id="profileForm" onsubmit="saveProfileForm(event)" class="form-grid" novalidate>
+                <input type="hidden" id="profileMode" value="edit">
+                <div class="form-group">
+                    <label>姓名／稱呼 *</label>
+                    <input type="text" id="profName" required placeholder="請輸入姓名或家人稱呼">
+                </div>
+                <div class="form-group">
+                    <label>年齡（0～125 歲）*</label>
+                    <input type="number" id="profAge" min="0" max="125" required placeholder="例：65">
+                </div>
+                <div class="form-group">
+                    <label>性別</label>
+                    <select id="profGender">
+                        <option value="女">女</option>
+                        <option value="男">男</option>
+                        <option value="其他">其他</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>身高 (cm) / 體重 (kg)</label>
+                    <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+                        <input type="number" step="0.1" id="profHeight" min="30" max="250" placeholder="身高 cm">
+                        <input type="number" step="0.1" id="profWeight" min="2" max="350" placeholder="體重 kg">
+                    </div>
+                </div>
+                <div class="form-group full">
+                    <label>緊急聯絡人與電話</label>
+                    <input type="text" id="profEmergency" placeholder="請輸入緊急聯絡人與電話">
+                </div>
+                <div class="form-group full">
+                    <label>藥物／食物過敏史</label>
+                    <input type="text" id="profAllergy" placeholder="無過敏史可填「無」">
+                </div>
+                <div class="form-group full">
+                    <label>慢性病史與居家提醒</label>
+                    <textarea id="profConditions" rows="2" placeholder="例：高血壓、糖尿病；早晚飯後服藥"></textarea>
+                </div>
+                <div class="form-group full">
+                    <div class="error-banner" id="profileErrorBanner"></div>
+                </div>
+                <div class="form-group full" style="display:flex; justify-content:flex-end; gap:10px; flex-direction:row;">
+                    <button type="button" class="btn btn-soft btn-sm" onclick="closeModal('profileModal')">稍後再填</button>
+                    <button type="submit" class="btn btn-primary btn-sm"><i class="fas fa-save"></i> 儲存個人資料</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal 2: Medication -->
+    <div class="modal-backdrop" id="medModal">
+        <div class="modal-card">
+            <div class="modal-head">
+                <h3 id="medModalTitle"><i class="fas fa-pills"></i> 新增／編輯居家藥品</h3>
+                <button class="close-btn" onclick="closeModal('medModal')">&times;</button>
+            </div>
+            <form id="medForm" onsubmit="saveMedForm(event)" class="form-grid" novalidate>
+                <input type="hidden" id="medEditId">
+                <div class="form-group">
+                    <label>藥品名稱（商品名／學名）*</label>
+                    <input type="text" id="medName" list="medPresetList" required placeholder="輸入或選擇常見藥品，如：脈優錠、得安穩、康肯、普拿疼、魚油" oninput="autoFillMedInfo(false)">
+                    <datalist id="medPresetList">
+                        <option value="脈優錠 Norvasc (Amlodipine)">
+                        <option value="得安穩膜衣錠 Diovan (Valsartan)">
+                        <option value="康肯錠 Concor (Bisoprolol)">
+                        <option value="普拿疼膜衣錠 Panadol (Acetaminophen)">
+                        <option value="深海魚油膠囊 Omega-3">
+                    </datalist>
+                </div>
+                <div class="form-group">
+                    <label>類別</label>
+                    <select id="medCategory">
+                        <option value="處方藥">處方藥</option>
+                        <option value="保健食品">保健食品</option>
+                        <option value="中藥">中藥</option>
+                        <option value="指示成藥">指示成藥</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>劑量與每次用量 *</label>
+                    <input type="text" id="medDose" required placeholder="例：5mg / 每次 1 顆">
+                </div>
+                <div class="form-group">
+                    <label>頻率與服用時機 *</label>
+                    <input type="text" id="medSchedule" required placeholder="例：每日 1 次 • 早餐後">
+                </div>
+                <div class="form-group">
+                    <label>適應症 / 給藥途徑</label>
+                    <input type="text" id="medRoute" placeholder="例：控制血壓 • 口服">
+                </div>
+                <div class="form-group">
+                    <label>剩餘顆數（數字，服藥時可自動扣減）</label>
+                    <input type="number" id="medStockCount" min="0" max="1000" value="20">
+                </div>
+                <div class="form-group full">
+                    <label>慢箋／領藥區間備註</label>
+                    <input type="text" id="medStockNote" placeholder="例：慢箋第 1/3 次，下次領藥日 2026/12/20">
+                </div>
+                <div class="form-group full">
+                    <label>外觀描述與高警訊注意事項</label>
+                    <input type="text" id="medAppearance" placeholder="例：白色八角錠；勿自行停藥，留意下肢水腫">
+                </div>
+                <div class="form-group full">
+                    <label>藥品查詢連結（僅接受 https:// 開頭網址）</label>
+                    <input type="url" id="medQueryUrl" placeholder="https://info.fda.gov.tw/MLMS/H0001.aspx">
+                </div>
+                <div class="form-group full">
+                    <div class="error-banner" id="medErrorBanner"></div>
+                </div>
+                <div class="form-group full" style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-direction:row; flex-wrap:wrap;">
+                    <button type="button" class="btn btn-lavender btn-sm" onclick="autoFillMedInfo(true)"><i class="fas fa-wand-magic-sparkles"></i> 自動帶入常見藥品資料</button>
+                    <div style="display:flex; gap:8px;">
+                        <button type="button" class="btn btn-soft btn-sm" onclick="closeModal('medModal')">取消</button>
+                        <button type="submit" class="btn btn-primary btn-sm"><i class="fas fa-check"></i> 儲存藥品</button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal 3: Three Reads & Five Rights -->
+    <div class="modal-backdrop" id="checkModal">
+        <div class="modal-card">
+            <div class="modal-head">
+                <h3><i class="fas fa-shield-halved"></i> 三讀五對逐項核對與實際服藥登錄</h3>
+                <button class="close-btn" onclick="closeModal('checkModal')">&times;</button>
+            </div>
+            <div id="checkModalBody"></div>
+        </div>
+    </div>
+
+    <script>
+        const STORAGE_KEY = "health_med_know_v1";
+
+        const MED_KNOWLEDGE = [
+            {
+                keys: ["amlodipine", "脈優", "norvasc"],
+                category: "處方藥",
+                dose: "5mg / 每次 1 顆",
+                schedule: "每日 1 次 • 早餐後 (08:00)",
+                route: "控制高血壓 • 口服",
+                appearance: "白色八角錠、刻字 AML 5；留意姿勢性低血壓與下肢水腫，勿自行停藥",
+                queryUrl: "https://info.fda.gov.tw/MLMS/H0001.aspx"
+            },
+            {
+                keys: ["valsartan", "得安穩", "diovan"],
+                category: "處方藥",
+                dose: "80mg / 每次 1 顆",
+                schedule: "每日 1 次 • 晚餐後 (19:00)",
+                route: "高血壓與心腎保護 • 口服",
+                appearance: "淺橘紅色橢圓膜衣錠；留意頭暈、血壓偏低與高血鉀風險（避免代鹽/大量高鉀湯品）",
+                queryUrl: "https://info.nhi.gov.tw/INAE3000/INAE3000S01"
+            },
+            {
+                keys: ["bisoprolol", "康肯", "concor"],
+                category: "處方藥",
+                dose: "2.5mg / 每次 1 顆",
+                schedule: "每日 1 次 • 早餐前 (07:30)",
+                route: "高血壓與心率控制 • 口服",
+                appearance: "心形淺黃色錠劑；服藥前留意心跳（HR < 55 bpm 需先確認）與血壓，勿突然停藥",
+                queryUrl: "https://info.nhi.gov.tw/INAE3000/INAE3000S01"
+            },
+            {
+                keys: ["acetaminophen", "普拿疼", "panadol"],
+                category: "指示成藥",
+                dose: "500mg / 每次 1 顆",
+                schedule: "需要時服用 (PRN) • 最短間隔 4–6 小時，24 小時上限 4000mg",
+                route: "退燒或緩解疼痛 • 口服",
+                appearance: "白色膠囊狀膜衣錠；留意每日總劑量上限與肝功能，避免併用含乙醯胺酚複方",
+                queryUrl: "https://info.fda.gov.tw/MLMS/H0001.aspx"
+            },
+            {
+                keys: ["omega-3", "魚油", "fish oil"],
+                category: "保健食品",
+                dose: "1000mg / 每次 1 顆",
+                schedule: "每日 1 次 • 午餐隨餐 (12:30)",
+                route: "營養補充 • 口服膠囊",
+                appearance: "金黃色軟膠囊；隨餐吸收較佳，若有抗凝血藥請與醫師確認出血風險",
+                queryUrl: "https://www.fda.gov.tw/TC/siteListContent.aspx?sid=2161&id=3995"
+            }
+        ];
+
+        const INTERACTION_RULES = [
+            {
+                id: "grapefruit_ccb",
+                pair: "葡萄柚／葡萄柚汁 ＋ 部分鈣離子通道阻斷劑 (CCB)",
+                medMatch: (m) => /amlodipine|nifedipine|felodipine|脈優|冠達悅|ccb/i.test(m.name + " " + m.route),
+                level: "需留意",
+                badgeClass: "tag-yellow",
+                mech: "葡萄柚成分可能抑制腸道 CYP3A4 代謝酵素，影響部分藥品代謝。",
+                advice: "服藥期間避免飲用葡萄柚汁或食用葡萄柚，並向藥師確認個別藥品影響程度。"
+            },
+            {
+                id: "arb_potassium",
+                pair: "高鉀食物／代鹽／鉀補充劑 ＋ ARB / ACEI 類降壓藥",
+                medMatch: (m) => /valsartan|losartan|irbesartan|得安穩|arb|acei/i.test(m.name + " " + m.route),
+                level: "需留意",
+                badgeClass: "tag-yellow",
+                mech: "ARB/ACEI 可能減少醛固酮分泌與鉀離子排出，若額外攝取高鉀來源可能增加血鉀偏高風險。",
+                advice: "留意「低鈉鹽／代鹽」（常含氯化鉀）與補鉀補充品，並依醫囑追蹤抽血。"
+            },
+            {
+                id: "nsaid_antihypertensive",
+                pair: "NSAIDs 消炎止痛藥 ＋ 降壓藥",
+                medMatch: (m) => /amlodipine|valsartan|bisoprolol|脈優|得安穩|康肯|降壓|血壓/i.test(m.name + " " + m.route),
+                level: "高風險提示",
+                badgeClass: "tag-pink",
+                mech: "抑制前列腺素合成可能減弱部分降壓藥效果，並增加腎功能負擔。",
+                advice: "有高血壓或腎臟問題者，使用消炎止痛藥前先諮詢醫師或藥師。"
+            }
+        ];
+
+        const DEFAULT_DATA = {
+            activeId: "me",
+            auditLogs: [],
+            profiles: {
+                me: {
+                    id: "me",
+                    name: "",
+                    age: "",
+                    gender: "女",
+                    height: "",
+                    weight: "",
+                    emergency: "",
+                    allergy: "",
+                    conditions: "",
+                    meds: [],
+                    intakeLogs: []
+                }
+            }
+        };
+
+        let state = loadState();
+        let latestAlerts = [];
+
+        function getLocalDateTimeString(dateObj = new Date()) {
+            const pad = n => String(n).padStart(2, "0");
+            return `${dateObj.getFullYear()}-${pad(dateObj.getMonth() + 1)}-${pad(dateObj.getDate())} ${pad(dateObj.getHours())}:${pad(dateObj.getMinutes())}`;
+        }
+
+        function getLocalInputValue(dateObj = new Date()) {
+            const pad = n => String(n).padStart(2, "0");
+            return `${dateObj.getFullYear()}-${pad(dateObj.getMonth() + 1)}-${pad(dateObj.getDate())}T${pad(dateObj.getHours())}:${pad(dateObj.getMinutes())}`;
+        }
+
+        function computeBpMetrics(sbp, dbp) {
+            const pp = sbp - dbp;
+            const map = dbp + pp / 3;
+            return { pp, map: Number(map.toFixed(1)) };
+        }
+
+        function computeBmi(h, w) {
+            const hn = Number(h);
+            const wn = Number(w);
+            if (!hn || !wn || hn <= 0 || wn <= 0) return "";
+            const bmi = wn / Math.pow(hn / 100, 2);
+            return bmi.toFixed(1);
+        }
+
+        function isSafeHttpsUrl(urlStr) {
+            try {
+                const u = new URL(urlStr.trim());
+                return u.protocol === "https:";
+            } catch (e) {
+                return false;
+            }
+        }
+
+        function addAuditLog(targetName, action) {
+            state.auditLogs = state.auditLogs || [];
+            state.auditLogs.unshift({
+                time: getLocalDateTimeString(),
+                target: targetName || "未命名對象",
+                action
+            });
+            if (state.auditLogs.length > 80) state.auditLogs.length = 80;
+        }
+
+        function loadState() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    if (parsed && parsed.profiles && Object.keys(parsed.profiles).length > 0) {
+                        return parsed;
+                    }
+                }
+            } catch (e) {}
+            return JSON.parse(JSON.stringify(DEFAULT_DATA));
+        }
+
+        function saveState() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+            } catch (e) {}
+        }
+
+        function getActiveProfile() {
+            return state.profiles[state.activeId] || Object.values(state.profiles)[0];
+        }
+
+        function setPreviewMode(mode) {
+            const isPhone = mode === "phone";
+            document.body.classList.toggle("phone-preview", isPhone);
+            document.getElementById("btnDesktopMode").classList.toggle("active", !isPhone);
+            document.getElementById("btnPhoneMode").classList.toggle("active", isPhone);
+            document.getElementById("modeDesc").textContent = isPhone
+                ? "目前為手機預覽模式 (393px)"
+                : "目前為桌面寬版模式";
+        }
+
+        function switchTab(tabName) {
+            document.querySelectorAll(".nav-tab, .bottom-nav-btn").forEach(btn => {
+                btn.classList.toggle("active", btn.dataset.tab === tabName);
+            });
+            document.querySelectorAll(".tab-pane").forEach(pane => {
+                pane.classList.toggle("active", pane.id === "tab-" + tabName);
+            });
+            if (tabName === "logs") {
+                document.getElementById("logTime").value = getLocalInputValue();
+                renderBpTrend();
+            }
+            if (tabName === "clinic") {
+                renderClinicCard();
+                renderAuditLogs();
+            }
+        }
+
+        function renderAll() {
+            renderProfileSwitcher();
+            renderQuickProfileCard();
+            renderAbnormalityBanner();
+            renderKpis();
+            renderMeds();
+            renderMedDatalist();
+            renderIntakeLogs();
+            renderBpTrend();
+            renderInteractions();
+            renderRefills();
+            renderClinicCard();
+            renderAuditLogs();
+        }
+
+        function renderProfileSwitcher() {
+            const box = document.getElementById("profileSwitcher");
+            box.innerHTML = Object.values(state.profiles).map(p => {
+                const label = p.name && p.name.trim() ? p.name.trim() : "未填寫個人資料";
+                return `
+                    <button class="profile-chip ${p.id === state.activeId ? "active" : ""}" onclick="selectProfile('${p.id}')">
+                        <i class="fas fa-user"></i> ${escapeHtml(label)}
+                    </button>
+                `;
+            }).join("");
+        }
+
+        function selectProfile(id) {
+            state.activeId = id;
+            latestAlerts = [];
+            saveState();
+            renderAll();
+            const p = getActiveProfile();
+            if (!p.name || !p.name.trim()) {
+                openEditProfileModal();
+            }
+        }
+
+        function renderQuickProfileCard() {
+            const p = getActiveProfile();
+            const hasProfile = Boolean(p.name && p.name.trim());
+            const bmi = computeBmi(p.height, p.weight);
+
+            if (!hasProfile) {
+                document.getElementById("quickProfileCard").innerHTML = `
+                    <div class="quick-profile-top">
+                        <div>
+                            <span class="viewing-badge">歡迎使用健康藥知道</span>
+                            <strong style="margin-left:8px; font-size:15px;">尚未填寫個人資料，請先建立基本資料</strong>
+                        </div>
+                        <button class="btn btn-primary btn-sm" onclick="openEditProfileModal()">
+                            <i class="fas fa-user-pen"></i> 立即填寫個人資料
+                        </button>
+                    </div>
+                    <div style="font-size:12.5px; color:var(--text-soft); font-weight:700;">
+                        可填寫姓名、年齡、性別、身高體重、緊急聯絡人、過敏史與慢性病史，方便個人化追蹤與回診整理。
+                    </div>
+                `;
+                return;
+            }
+
+            document.getElementById("quickProfileCard").innerHTML = `
+                <div class="quick-profile-top">
+                    <div style="display:flex; flex-wrap:wrap; align-items:center; gap:8px;">
+                        <span class="viewing-badge">目前檢視對象</span>
+                        <strong style="font-size:16px;">${escapeHtml(p.name)}（${escapeHtml(String(p.age))} 歲 • ${escapeHtml(p.gender)}）</strong>
+                    </div>
+                    <button class="btn btn-soft btn-sm" onclick="openEditProfileModal()">
+                        <i class="fas fa-user-pen"></i> 修改個人資料
+                    </button>
+                </div>
+                <div class="patient-meta">
+                    <span class="info-pill">身高體重：${p.height ? escapeHtml(String(p.height)) + " cm" : "未填"} / ${p.weight ? escapeHtml(String(p.weight)) + " kg" : "未填"}${bmi ? `（BMI ${bmi}）` : ""}</span>
+                    <span class="info-pill">緊急聯絡人：${escapeHtml(p.emergency || "未填寫")}</span>
+                    <span class="alert-pill"><i class="fas fa-triangle-exclamation"></i> 過敏史：${escapeHtml(p.allergy || "未填寫")}</span>
+                </div>
+                <div style="font-size:12.5px; font-weight:700; color:var(--text-soft);">
+                    慢性病史與居家提醒：${escapeHtml(p.conditions || "未填寫")}
+                </div>
+            `;
+        }
+
+        function renderAbnormalityBanner() {
+            const box = document.getElementById("abnormalityBanner");
+            if (!latestAlerts.length) {
+                box.classList.remove("show");
+                box.innerHTML = "";
+                return;
+            }
+            box.classList.add("show");
+            box.innerHTML = `
+                <div><i class="fas fa-triangle-exclamation"></i> 數值異常提醒（一般參考警戒範圍，仍須依年齡與個人狀況評估）：</div>
+                <ul style="margin:6px 0 6px 20px; padding:0;">
+                    ${latestAlerts.map(a => `<li>${escapeHtml(a)}</li>`).join("")}
+                </ul>
+                <div style="font-size:12px;">建議休息 5–10 分鐘後再次測量確認；若有胸悶、頭暈、呼吸困難或持續異常，請諮詢醫師或藥師，勿自行調整處方劑量。</div>
+            `;
+        }
+
+        function renderKpis() {
+            const p = getActiveProfile();
+            const totalMeds = p.meds.length;
+            const routineLogs = p.intakeLogs.filter(l => l.status !== "PRN 需要時服用");
+            const onTimeCount = routineLogs.filter(l => l.status === "已準時服用").length;
+            const prnCount = p.intakeLogs.filter(l => l.status === "PRN 需要時服用").length;
+            const abnormalCount = p.intakeLogs.filter(l => l.isAbnormal).length;
+
+            const adherenceText = routineLogs.length > 0
+                ? `${Math.round((onTimeCount / routineLogs.length) * 100)}%`
+                : "尚無資料";
+
+            document.getElementById("kpiRow").innerHTML = `
+                <div class="kpi-card">
+                    <div class="kpi-label">居家藥單項目</div>
+                    <div class="kpi-val">${totalMeds} 項</div>
+                    <div class="kpi-note">皆可附 HTTPS 查詢連結</div>
+                </div>
+                <div class="kpi-card">
+                    <div class="kpi-label">規則性服藥準時率</div>
+                    <div class="kpi-val">${adherenceText}</div>
+                    <div class="kpi-note">PRN 使用 ${prnCount} 次（分開統計）</div>
+                </div>
+                <div class="kpi-card">
+                    <div class="kpi-label">異常量測標記數</div>
+                    <div class="kpi-val">${abnormalCount} 筆</div>
+                    <div class="kpi-note">保留異常紀錄方便追蹤</div>
+                </div>
+                <div class="kpi-card">
+                    <div class="kpi-label">居家資料備份</div>
+                    <div class="kpi-val" style="font-size:16px;">本機儲存</div>
+                    <div class="kpi-note">支援 CSV 與 JSON 匯出</div>
+                </div>
+            `;
+        }
+
+        function renderMeds() {
+            const p = getActiveProfile();
+            const filter = document.getElementById("medCategoryFilter").value;
+            const list = filter === "all" ? p.meds : p.meds.filter(m => m.category === filter);
+
+            if (!list.length) {
+                document.getElementById("medGrid").innerHTML = `
+                    <div class="med-detail-box" style="grid-column:1/-1; text-align:center; padding:24px;">
+                        目前尚無藥品紀錄，點擊右上角「新增藥品」即可建立您的居家藥單。
+                    </div>
+                `;
+                return;
+            }
+
+            document.getElementById("medGrid").innerHTML = list.map(m => {
+                const safeUrl = isSafeHttpsUrl(m.queryUrl) ? m.queryUrl.trim() : "https://info.fda.gov.tw/MLMS/H0001.aspx";
+                const countNum = Number.isFinite(Number(m.stockCount)) ? Number(m.stockCount) : 0;
+                return `
+                    <article class="med-card">
+                        <div>
+                            <h3 class="med-name">${escapeHtml(m.name)}</h3>
+                            <div class="med-generic">${escapeHtml(m.route || "")}</div>
+                        </div>
+                        <div class="tag-row">
+                            <span class="tag tag-pink">${escapeHtml(m.category)}</span>
+                            <span class="tag tag-yellow">${escapeHtml(m.dose)}</span>
+                            <span class="tag tag-mint">${escapeHtml(m.schedule)}</span>
+                        </div>
+                        <div class="med-detail-box">
+                            <div><strong>外觀與提醒：</strong>${escapeHtml(m.appearance || "請依藥袋指示服用")}</div>
+                            <div style="margin-top:4px;"><strong>剩餘數量：</strong>${countNum} 顆／份 ${m.stockNote ? "• " + escapeHtml(m.stockNote) : ""}</div>
+                        </div>
+                        <div class="med-link-bar">
+                            <a class="query-link" href="${escapeAttr(safeUrl)}" target="_blank" rel="noopener noreferrer">
+                                <i class="fas fa-arrow-up-right-from-square"></i> 查詢藥品資訊／仿單
+                            </a>
+                            <span style="color:var(--text-soft); font-weight:700;">HTTPS</span>
+                        </div>
+                        <div class="med-actions">
+                            <button class="btn btn-primary btn-sm" onclick="openCheckModal('${m.id}')">
+                                <i class="fas fa-shield-halved"></i> 三讀五對核對
+                            </button>
+                            <button class="btn btn-soft btn-sm" onclick="openEditMedModal('${m.id}')">
+                                <i class="fas fa-pen"></i> 編輯
+                            </button>
+                            <button class="btn btn-lavender btn-sm" onclick="deleteMed('${m.id}')">
+                                <i class="fas fa-trash"></i> 刪除
+                            </button>
+                        </div>
+                    </article>
+                `;
+            }).join("");
+        }
+
+        function renderMedDatalist() {
+            const p = getActiveProfile();
+            const list = document.getElementById("savedMedDatalist");
+            if (list) {
+                list.innerHTML = p.meds.map(m => `<option value="${escapeAttr(m.name)}">`).join("");
+            }
+            const timeInput = document.getElementById("logTime");
+            if (timeInput && !timeInput.value) {
+                timeInput.value = getLocalInputValue();
+            }
+        }
+
+        function updateLiveBpCalc() {
+            const sbpRaw = document.getElementById("logSbp").value;
+            const dbpRaw = document.getElementById("logDbp").value;
+            const box = document.getElementById("liveBpCalc");
+
+            if (sbpRaw === "" && dbpRaw === "") {
+                box.textContent = "即時血壓計算：輸入收縮壓與舒張壓後自動算 PP（SBP − DBP）與近似 MAP（DBP + PP ÷ 3）";
+                return;
+            }
+            const sbp = Number(sbpRaw);
+            const dbp = Number(dbpRaw);
+            if (!Number.isFinite(sbp) || !Number.isFinite(dbp) || sbp <= dbp) {
+                box.textContent = "即時血壓計算：請同時輸入合理數值，且收縮壓須高於舒張壓";
+                return;
+            }
+            const { pp, map } = computeBpMetrics(sbp, dbp);
+            box.textContent = `即時血壓計算：脈壓差 PP = ${pp} mmHg｜平均動脈壓 MAP ≈ ${map} mmHg（近似值）`;
+        }
+
+        function showError(id, msg) {
+            const el = document.getElementById(id);
+            el.textContent = msg;
+            el.classList.add("show");
+        }
+
+        function clearError(id) {
+            const el = document.getElementById(id);
+            el.textContent = "";
+            el.classList.remove("show");
+        }
+
+        function evaluateVitalsAbnormalities({ sbp, dbp, hr, bt, nrs }) {
+            const alerts = [];
+            if (sbp !== null && dbp !== null) {
+                if (sbp >= 140 || dbp >= 90) alerts.push(`血壓偏高：${sbp}/${dbp} mmHg（一般居家參考上限 < 135/85 mmHg）`);
+                if (sbp < 90 || dbp < 60) alerts.push(`血壓偏低：${sbp}/${dbp} mmHg（留意頭暈或起身不穩）`);
+            }
+            if (hr !== null) {
+                if (hr > 100) alerts.push(`心跳偏快：${hr} bpm（一般靜息參考 60–100 bpm）`);
+                if (hr < 55) alerts.push(`心跳偏慢：${hr} bpm（若有服用降心率藥請留意）`);
+            }
+            if (bt !== null) {
+                if (bt >= 37.5) alerts.push(`體溫偏高／發燒：${bt}°C`);
+                if (bt < 35.5) alerts.push(`體溫偏低：${bt}°C`);
+            }
+            if (nrs !== null && nrs >= 5) {
+                alerts.push(`疼痛指數偏高：NRS ${nrs}/10 分`);
+            }
+            return alerts;
+        }
+
+        function submitIntakeLog(e) {
+            e.preventDefault();
+            clearError("intakeErrorBanner");
+            const p = getActiveProfile();
+            const medNameInput = document.getElementById("logMedName").value.trim();
+            const matchedMed = p.meds.find(m => m.name.trim().toLowerCase() === medNameInput.toLowerCase());
+            const status = document.getElementById("logStatus").value;
+            const timeInput = document.getElementById("logTime").value;
+            const sbpRaw = document.getElementById("logSbp").value.trim();
+            const dbpRaw = document.getElementById("logDbp").value.trim();
+            const hrRaw = document.getElementById("logHr").value.trim();
+            const btRaw = document.getElementById("logBt").value.trim();
+            const nrsRaw = document.getElementById("logNrs").value.trim();
+            const note = document.getElementById("logNote").value.trim() || "—";
+
+            if (!medNameInput) {
+                showError("intakeErrorBanner", "請輸入或選擇藥品名稱。");
+                return;
+            }
+            if (!timeInput) {
+                showError("intakeErrorBanner", "請填寫服藥或量測時間。");
+                return;
+            }
+            if ((sbpRaw !== "" && dbpRaw === "") || (sbpRaw === "" && dbpRaw !== "")) {
+                showError("intakeErrorBanner", "收縮壓與舒張壓需同時填寫，不可漏填其中一項。");
+                return;
+            }
+
+            let sbp = null, dbp = null, hr = null, bt = null, nrs = null;
+            const vitalParts = [];
+
+            if (sbpRaw !== "" && dbpRaw !== "") {
+                sbp = Number(sbpRaw);
+                dbp = Number(dbpRaw);
+                if (!Number.isFinite(sbp) || !Number.isFinite(dbp) || sbp < 50 || sbp > 280 || dbp < 30 || dbp > 180) {
+                    showError("intakeErrorBanner", "血壓數值超出合理範圍（SBP 50–280、DBP 30–180 mmHg）。");
+                    return;
+                }
+                if (sbp <= dbp) {
+                    showError("intakeErrorBanner", "收縮壓必須高於舒張壓，請重新確認。");
+                    return;
+                }
+                const { pp, map } = computeBpMetrics(sbp, dbp);
+                vitalParts.push(`BP ${sbp}/${dbp} (PP ${pp}, MAP ≈ ${map})`);
+            }
+
+            if (hrRaw !== "") {
+                hr = Number(hrRaw);
+                if (!Number.isFinite(hr) || hr < 25 || hr > 240) {
+                    showError("intakeErrorBanner", "心跳數值超出合理範圍（25–240 bpm）。");
+                    return;
+                }
+                vitalParts.push(`HR ${hr} bpm`);
+            }
+
+            if (btRaw !== "") {
+                bt = Number(btRaw);
+                if (!Number.isFinite(bt) || bt < 33 || bt > 43) {
+                    showError("intakeErrorBanner", "體溫數值超出合理範圍（33.0–43.0 °C）。");
+                    return;
+                }
+                vitalParts.push(`BT ${bt}°C`);
+            }
+
+            if (nrsRaw !== "") {
+                nrs = Number(nrsRaw);
+                if (!Number.isFinite(nrs) || nrs < 0 || nrs > 10) {
+                    showError("intakeErrorBanner", "疼痛指數 NRS 須介於 0 至 10 分之間。");
+                    return;
+                }
+                vitalParts.push(`NRS ${nrs}/10`);
+            }
+
+            const alerts = evaluateVitalsAbnormalities({ sbp, dbp, hr, bt, nrs });
+            latestAlerts = alerts;
+
+            if (matchedMed && (status === "已準時服用" || status === "延遲服用" || status === "PRN 需要時服用")) {
+                const cur = Number(matchedMed.stockCount);
+                if (Number.isFinite(cur) && cur > 0) {
+                    matchedMed.stockCount = cur - 1;
+                }
+            }
+
+            const formattedTime = timeInput.replace("T", " ");
+            p.intakeLogs.unshift({
+                time: formattedTime,
+                medId: matchedMed ? matchedMed.id : "",
+                medName: matchedMed ? matchedMed.name : medNameInput,
+                medDeleted: false,
+                status,
+                sbp,
+                dbp,
+                hr,
+                bt,
+                nrs,
+                isAbnormal: alerts.length > 0,
+                alertSummary: alerts.join("；"),
+                vitals: vitalParts.join(" • ") || "未填寫量測",
+                note
+            });
+
+            addAuditLog(p.name, `新增服藥／量測紀錄：${matchedMed ? matchedMed.name : medNameInput}（${status}）`);
+
+            document.getElementById("logMedName").value = "";
+            document.getElementById("logSbp").value = "";
+            document.getElementById("logDbp").value = "";
+            document.getElementById("logHr").value = "";
+            document.getElementById("logBt").value = "";
+            document.getElementById("logNrs").value = "";
+            document.getElementById("logNote").value = "";
+            document.getElementById("logTime").value = getLocalInputValue();
+            updateLiveBpCalc();
+
+            saveState();
+            renderAll();
+        }
+
+        function renderIntakeLogs() {
+            const p = getActiveProfile();
+            document.getElementById("intakeTableBody").innerHTML = p.intakeLogs.map(l => {
+                const deletedBadge = l.medDeleted ? ` <span class="tag tag-pink">已刪除／停用</span>` : "";
+                const abnormalBadge = l.isAbnormal ? `<div style="margin-top:4px;"><span class="tag tag-danger">異常警示</span></div>` : "";
+                return `
+                    <tr>
+                        <td>${escapeHtml(l.time)}</td>
+                        <td><strong>${escapeHtml(l.medName)}</strong>${deletedBadge}</td>
+                        <td><span class="tag tag-mint">${escapeHtml(l.status)}</span>${abnormalBadge}</td>
+                        <td>${escapeHtml(l.vitals)}</td>
+                        <td>${escapeHtml(l.note)}</td>
+                    </tr>
+                `;
+            }).join("") || `<tr><td colspan="5">尚無服藥與居家量測紀錄</td></tr>`;
+        }
+
+        function renderBpTrend() {
+            const p = getActiveProfile();
+            const rangeVal = document.getElementById("bpRangeSelect").value;
+            const svg = document.getElementById("bpTrendSvg");
+            const summaryBox = document.getElementById("bpSummaryBox");
+
+            let bpLogs = p.intakeLogs.filter(l => Number.isFinite(l.sbp) && Number.isFinite(l.dbp));
+            if (rangeVal !== "all") {
+                const days = Number(rangeVal);
+                const cutoff = Date.now() - days * 86400000;
+                bpLogs = bpLogs.filter(l => {
+                    const t = Date.parse(l.time.replace(" ", "T"));
+                    return Number.isFinite(t) && t >= cutoff;
+                });
+            }
+
+            bpLogs = bpLogs.slice().reverse();
+
+            if (!bpLogs.length) {
+                summaryBox.textContent = "目前區間尚無血壓紀錄，新增血壓後會自動顯示平均血壓與趨勢圖。";
+                svg.innerHTML = `<text x="210" y="92" text-anchor="middle" fill="#8d6e63" font-size="13" font-weight="700">尚無血壓資料可繪製趨勢圖</text>`;
+                return;
+            }
+
+            const avgSbp = Math.round(bpLogs.reduce((acc, item) => acc + item.sbp, 0) / bpLogs.length);
+            const avgDbp = Math.round(bpLogs.reduce((acc, item) => acc + item.dbp, 0) / bpLogs.length);
+            const abnormalBpCount = bpLogs.filter(item => item.sbp >= 140 || item.dbp >= 90 || item.sbp < 90 || item.dbp < 60).length;
+
+            summaryBox.innerHTML = `共 <strong>${bpLogs.length}</strong> 筆血壓 • 平均血壓：<strong>${avgSbp}/${avgDbp} mmHg</strong> • 異常次數：<strong>${abnormalBpCount} 次</strong>`;
+
+            const W = 420, H = 175, padL = 36, padR = 16, padT = 22, padB = 28;
+            const plotW = W - padL - padR;
+            const plotH = H - padT - padB;
+            const minV = 40, maxV = 200;
+
+            const toY = v => padT + plotH - ((Math.max(minV, Math.min(maxV, v)) - minV) / (maxV - minV)) * plotH;
+            const toX = idx => bpLogs.length === 1 ? padL + plotW / 2 : padL + (idx / (bpLogs.length - 1)) * plotW;
+
+            const sbpPoints = bpLogs.map((d, i) => `${toX(i)},${toY(d.sbp)}`).join(" ");
+            const dbpPoints = bpLogs.map((d, i) => `${toX(i)},${toY(d.dbp)}`).join(" ");
+
+            const gridLines = [60, 90, 120, 150, 180].map(val => {
+                const y = toY(val);
+                return `
+                    <line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" stroke="#ffd6e0" stroke-dasharray="3,3" />
+                    <text x="${padL - 6}" y="${y + 4}" text-anchor="end" fill="#8d6e63" font-size="10" font-weight="700">${val}</text>
+                `;
+            }).join("");
+
+            const dots = bpLogs.map((d, i) => {
+                const x = toX(i);
+                const ys = toY(d.sbp);
+                const yd = toY(d.dbp);
+                const shortDate = d.time.slice(5, 10);
+                return `
+                    <circle cx="${x}" cy="${ys}" r="4" fill="#ff477e" />
+                    <text x="${x}" y="${ys - 7}" text-anchor="middle" fill="#a4133c" font-size="9.5" font-weight="900">${d.sbp}</text>
+                    <circle cx="${x}" cy="${yd}" r="4" fill="#7e22ce" />
+                    <text x="${x}" y="${yd + 13}" text-anchor="middle" fill="#6b21a8" font-size="9.5" font-weight="900">${d.dbp}</text>
+                    <text x="${x}" y="${H - 8}" text-anchor="middle" fill="#8d6e63" font-size="9.5" font-weight="700">${shortDate}</text>
+                `;
+            }).join("");
+
+            svg.innerHTML = `
+                ${gridLines}
+                <polyline fill="none" stroke="#ff477e" stroke-width="2.5" points="${sbpPoints}" />
+                <polyline fill="none" stroke="#7e22ce" stroke-width="2.5" points="${dbpPoints}" />
+                ${dots}
+                <text x="${padL}" y="13" fill="#ff477e" font-size="10.5" font-weight="900">● 收縮壓 SBP</text>
+                <text x="${padL + 92}" y="13" fill="#7e22ce" font-size="10.5" font-weight="900">● 舒張壓 DBP</text>
+            `;
+        }
+
+        function renderInteractions() {
+            const p = getActiveProfile();
+            const box = document.getElementById("interactionList");
+
+            if (!p.meds.length) {
+                box.innerHTML = `<div class="med-detail-box">目前藥單為空，新增藥品後系統會自動比對常見食物與併用藥注意事項。</div>`;
+                return;
+            }
+
+            const matchedCards = [];
+            INTERACTION_RULES.forEach(rule => {
+                const matchedMeds = p.meds.filter(rule.medMatch);
+                if (matchedMeds.length > 0) {
+                    matchedCards.push(`
+                        <div class="med-card">
+                            <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px;">
+                                <h3 class="med-name" style="font-size:14.5px;">${escapeHtml(rule.pair)}</h3>
+                                <span class="tag ${rule.badgeClass}">${escapeHtml(rule.level)}</span>
+                            </div>
+                            <div style="font-size:12px; font-weight:900; color:var(--berry-bright);">
+                                對應目前藥單：${matchedMeds.map(m => escapeHtml(m.name)).join("、")}
+                            </div>
+                            <div class="med-detail-box">
+                                <div><strong>機轉說明：</strong>${escapeHtml(rule.mech)}</div>
+                                <div style="margin-top:4px;"><strong>居家建議：</strong>${escapeHtml(rule.advice)}</div>
+                            </div>
+                        </div>
+                    `);
+                }
+            });
+
+            const unverifiedMeds = p.meds.filter(m =>
+                m.category === "保健食品" || m.category === "中藥" ||
+                !INTERACTION_RULES.some(r => r.medMatch(m))
+            );
+
+            if (unverifiedMeds.length > 0) {
+                matchedCards.push(`
+                    <div class="med-card">
+                        <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px;">
+                            <h3 class="med-name" style="font-size:14.5px;">未納入自動規則庫或保健食品／中藥組合</h3>
+                            <span class="tag tag-lavender">需藥師確認</span>
+                        </div>
+                        <div style="font-size:12px; font-weight:900; color:#6b21a8;">
+                            涉及項目：${unverifiedMeds.map(m => escapeHtml(m.name)).join("、")}
+                        </div>
+                        <div class="med-detail-box">
+                            目前居家比對規則僅涵蓋部分常見血壓與止痛用藥；保健食品、中藥或多重用藥是否有交互作用，請帶著藥袋請教社區藥師或醫師。
+                        </div>
+                    </div>
+                `);
+            }
+
+            box.innerHTML = matchedCards.join("");
+        }
+
+        function renderRefills() {
+            const p = getActiveProfile();
+            const box = document.getElementById("refillList");
+            if (!p.meds.length) {
+                box.innerHTML = `<div class="med-detail-box">目前尚無藥品庫存資料，新增藥品時可填入剩餘顆數與慢箋領藥備註。</div>`;
+                return;
+            }
+            box.innerHTML = p.meds.map(m => {
+                const count = Number.isFinite(Number(m.stockCount)) ? Number(m.stockCount) : 0;
+                const lowStock = count <= 7;
+                return `
+                    <div class="med-card">
+                        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+                            <h3 class="med-name" style="font-size:15px;">${escapeHtml(m.name)}</h3>
+                            <span class="tag ${lowStock ? "tag-danger" : "tag-sky"}">剩餘 ${count} 顆／份</span>
+                        </div>
+                        <div class="med-detail-box">
+                            <div><strong>慢箋／領藥備註：</strong>${escapeHtml(m.stockNote || "無額外備註")}</div>
+                            <div style="margin-top:4px; color:var(--text-soft);">登錄服藥時會自動從剩餘顆數扣減 1 顆。</div>
+                        </div>
+                    </div>
+                `;
+            }).join("");
+        }
+
+        function renderClinicCard() {
+            const p = getActiveProfile();
+            const bmi = computeBmi(p.height, p.weight);
+            const medLines = p.meds.map((m, idx) =>
+                `${idx + 1}. ${m.name}（${m.category}）｜${m.dose}｜${m.schedule}｜剩餘 ${m.stockCount ?? 0}｜查詢：${m.queryUrl || "https://info.fda.gov.tw/MLMS/H0001.aspx"}`
+            ).join("\n");
+
+            const logLines = p.intakeLogs.slice(0, 6).map(l =>
+                `- [${l.time}] ${l.medName}${l.medDeleted ? "(已刪除)" : ""}：${l.status}（${l.vitals}）${l.isAbnormal ? " [異常警示]" : ""} — ${l.note}`
+            ).join("\n");
+
+            document.getElementById("clinicCardBox").textContent =
+`【健康藥知道 — 居家用藥與量測回診摘要】
+■ 個人基本資料
+  姓名：${p.name || "未填寫"}（${p.age ? p.age + " 歲" : "年齡未填"} / ${p.gender}）
+  身高體重：${p.height ? p.height + " cm" : "未填"} / ${p.weight ? p.weight + " kg" : "未填"}${bmi ? `（BMI ${bmi}）` : ""}
+  緊急聯絡人：${p.emergency || "未填寫"}
+  過敏史：${p.allergy || "未填寫"}
+  慢性病史與提醒：${p.conditions || "未填寫"}
+
+■ 目前居家藥單（共 ${p.meds.length} 項）
+${medLines || "尚未建檔"}
+
+■ 近期服藥與居家量測紀錄
+${logLines || "尚無紀錄"}`;
+        }
+
+        function renderAuditLogs() {
+            const logs = state.auditLogs || [];
+            document.getElementById("auditTableBody").innerHTML = logs.map(a => `
+                <tr>
+                    <td>${escapeHtml(a.time)}</td>
+                    <td><strong>${escapeHtml(a.target)}</strong></td>
+                    <td>${escapeHtml(a.action)}</td>
+                </tr>
+            `).join("") || `<tr><td colspan="3">尚無操作紀錄</td></tr>`;
+        }
+
+        function copyClinicCard() {
+            const txt = document.getElementById("clinicCardBox").textContent;
+            navigator.clipboard.writeText(txt).then(() => {
+                alert("🌸 已複製健康藥知道回診摘要！");
+            });
+        }
+
+        function exportCsvLogs() {
+            const p = getActiveProfile();
+            const rows = [["時間", "對象", "藥品", "狀態", "量測數值", "是否異常", "備註"]];
+            p.intakeLogs.forEach(l => {
+                rows.push([l.time, p.name || "未填寫", l.medName, l.status, l.vitals, l.isAbnormal ? "是" : "否", l.note]);
+            });
+            const csvContent = "\uFEFF" + rows.map(r => r.map(cell => `"${String(cell || "").replace(/"/g, '""')}"`).join(",")).join("\n");
+            const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement("a");
+            a.href = url;
+            a.download = `健康藥知道_${p.name || "居家"}_紀錄_${getLocalDateTimeString().slice(0, 10)}.csv`;
+            a.click();
+            URL.revokeObjectURL(url);
+            addAuditLog(p.name, "匯出 CSV 紀錄表");
+            saveState();
+            renderAuditLogs();
+        }
+
+        function exportJsonBackup() {
+            const p = getActiveProfile();
+            addAuditLog(p.name, "匯出完整 JSON 備份");
+            saveState();
+            renderAuditLogs();
+            const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement("a");
+            a.href = url;
+            a.download = `健康藥知道_備份_${getLocalDateTimeString().slice(0, 10)}.json`;
+            a.click();
+            URL.revokeObjectURL(url);
+        }
+
+        function importJsonBackup(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = () => {
+                try {
+                    const parsed = JSON.parse(reader.result);
+                    if (!parsed || !parsed.profiles) {
+                        alert("備份檔案格式不正確。");
+                        return;
+                    }
+                    state = parsed;
+                    addAuditLog("系統", "從 JSON 檔案還原備份資料");
+                    saveState();
+                    renderAll();
+                    alert("🌸 已成功還原備份資料！");
+                } catch (err) {
+                    alert("讀取 JSON 檔案失敗，請確認檔案未損毀。");
+                }
+            };
+            reader.readAsText(file);
+            event.target.value = "";
+        }
+
+        function openEditProfileModal() {
+            clearError("profileErrorBanner");
+            const p = getActiveProfile();
+            document.getElementById("profileMode").value = "edit";
+            document.getElementById("profileModalTitle").innerHTML = `<i class="fas fa-user-pen"></i> 填寫／修改個人資料`;
+            document.getElementById("profName").value = p.name || "";
+            document.getElementById("profAge").value = p.age || "";
+            document.getElementById("profGender").value = p.gender || "女";
+            document.getElementById("profHeight").value = p.height || "";
+            document.getElementById("profWeight").value = p.weight || "";
+            document.getElementById("profEmergency").value = p.emergency || "";
+            document.getElementById("profAllergy").value = p.allergy || "";
+            document.getElementById("profConditions").value = p.conditions || "";
+            openModal("profileModal");
+        }
+
+        function openAddProfileModal() {
+            clearError("profileErrorBanner");
+            document.getElementById("profileMode").value = "add";
+            document.getElementById("profileModalTitle").innerHTML = `<i class="fas fa-user-plus"></i> 新增家人資料`;
+            document.getElementById("profName").value = "";
+            document.getElementById("profAge").value = "";
+            document.getElementById("profGender").value = "女";
+            document.getElementById("profHeight").value = "";
+            document.getElementById("profWeight").value = "";
+            document.getElementById("profEmergency").value = "";
+            document.getElementById("profAllergy").value = "";
+            document.getElementById("profConditions").value = "";
+            openModal("profileModal");
+        }
+
+        function saveProfileForm(e) {
+            e.preventDefault();
+            clearError("profileErrorBanner");
+            const mode = document.getElementById("profileMode").value;
+            const name = document.getElementById("profName").value.trim();
+            const ageRaw = document.getElementById("profAge").value.trim();
+            const age = Number(ageRaw);
+            const gender = document.getElementById("profGender").value;
+            const height = document.getElementById("profHeight").value.trim();
+            const weight = document.getElementById("profWeight").value.trim();
+            const emergency = document.getElementById("profEmergency").value.trim();
+            const allergy = document.getElementById("profAllergy").value.trim();
+            const conditions = document.getElementById("profConditions").value.trim();
+
+            if (!name) {
+                showError("profileErrorBanner", "請填寫姓名或稱呼。");
+                return;
+            }
+            if (ageRaw === "" || !Number.isFinite(age) || age < 0 || age > 125) {
+                showError("profileErrorBanner", "請輸入合理年齡（0～125 歲）。");
+                return;
+            }
+
+            if (mode === "edit") {
+                const p = getActiveProfile();
+                Object.assign(p, { name, age, gender, height, weight, emergency, allergy, conditions });
+                addAuditLog(name, "更新個人基本資料");
+            } else {
+                const newId = "p_" + Date.now();
+                state.profiles[newId] = {
+                    id: newId,
+                    name, age, gender, height, weight, emergency, allergy, conditions,
+                    meds: [],
+                    intakeLogs: []
+                };
+                state.activeId = newId;
+                addAuditLog(name, "新增家人個人資料");
+            }
+
+            saveState();
+            closeModal("profileModal");
+            renderAll();
+        }
+
+        function autoFillMedInfo(forceOverwrite) {
+            const raw = document.getElementById("medName").value.trim().toLowerCase();
+            if (!raw) return;
+            const matched = MED_KNOWLEDGE.find(item => item.keys.some(k => raw.includes(k)));
+            if (!matched) return;
+
+            document.getElementById("medCategory").value = matched.category;
+            if (forceOverwrite || !document.getElementById("medDose").value.trim()) {
+                document.getElementById("medDose").value = matched.dose;
+            }
+            if (forceOverwrite || !document.getElementById("medSchedule").value.trim()) {
+                document.getElementById("medSchedule").value = matched.schedule;
+            }
+            if (forceOverwrite || !document.getElementById("medRoute").value.trim()) {
+                document.getElementById("medRoute").value = matched.route;
+            }
+            if (forceOverwrite || !document.getElementById("medAppearance").value.trim()) {
+                document.getElementById("medAppearance").value = matched.appearance;
+            }
+            if (forceOverwrite || !document.getElementById("medQueryUrl").value.trim()) {
+                document.getElementById("medQueryUrl").value = matched.queryUrl;
+            }
+        }
+
+        function openAddMedModal() {
+            clearError("medErrorBanner");
+            document.getElementById("medEditId").value = "";
+            document.getElementById("medModalTitle").innerHTML = `<i class="fas fa-plus"></i> 新增居家藥品`;
+            document.getElementById("medName").value = "";
+            document.getElementById("medCategory").value = "處方藥";
+            document.getElementById("medDose").value = "";
+            document.getElementById("medSchedule").value = "";
+            document.getElementById("medRoute").value = "";
+            document.getElementById("medStockCount").value = 28;
+            document.getElementById("medStockNote").value = "";
+            document.getElementById("medAppearance").value = "";
+            document.getElementById("medQueryUrl").value = "https://info.fda.gov.tw/MLMS/H0001.aspx";
+            openModal("medModal");
+        }
+
+        function openEditMedModal(medId) {
+            clearError("medErrorBanner");
+            const p = getActiveProfile();
+            const m = p.meds.find(item => item.id === medId);
+            if (!m) return;
+            document.getElementById("medEditId").value = m.id;
+            document.getElementById("medModalTitle").innerHTML = `<i class="fas fa-pen"></i> 編輯居家藥品`;
+            document.getElementById("medName").value = m.name;
+            document.getElementById("medCategory").value = m.category;
+            document.getElementById("medDose").value = m.dose;
+            document.getElementById("medSchedule").value = m.schedule;
+            document.getElementById("medRoute").value = m.route || "";
+            document.getElementById("medStockCount").value = m.stockCount ?? 0;
+            document.getElementById("medStockNote").value = m.stockNote || "";
+            document.getElementById("medAppearance").value = m.appearance || "";
+            document.getElementById("medQueryUrl").value = m.queryUrl || "https://info.fda.gov.tw/MLMS/H0001.aspx";
+            openModal("medModal");
+        }
+
+        function saveMedForm(e) {
+            e.preventDefault();
+            clearError("medErrorBanner");
+            const p = getActiveProfile();
+            const editId = document.getElementById("medEditId").value;
+            const name = document.getElementById("medName").value.trim();
+            const category = document.getElementById("medCategory").value;
+            const dose = document.getElementById("medDose").value.trim();
+            const schedule = document.getElementById("medSchedule").value.trim();
+            const route = document.getElementById("medRoute").value.trim();
+            const stockCount = Number(document.getElementById("medStockCount").value);
+            const stockNote = document.getElementById("medStockNote").value.trim();
+            const appearance = document.getElementById("medAppearance").value.trim();
+            const queryUrl = document.getElementById("medQueryUrl").value.trim() || "https://info.fda.gov.tw/MLMS/H0001.aspx";
+
+            if (!name || !dose || !schedule) {
+                showError("medErrorBanner", "請填寫藥品名稱、劑量與服用時機。");
+                return;
+            }
+            if (!isSafeHttpsUrl(queryUrl)) {
+                showError("medErrorBanner", "基於安全性，藥品查詢連結必須為 https:// 開頭的有效網址。");
+                return;
+            }
+            const duplicate = p.meds.find(m => m.id !== editId && m.name.toLowerCase() === name.toLowerCase());
+            if (duplicate) {
+                showError("medErrorBanner", "此藥品名稱已存在於藥單中，請直接編輯原有藥品以避免重複建檔。");
+                return;
+            }
+
+            const payload = {
+                id: editId || ("med_" + Date.now()),
+                name, category, dose, schedule, route,
+                stockCount: Number.isFinite(stockCount) && stockCount >= 0 ? stockCount : 0,
+                stockNote, appearance, queryUrl
+            };
+
+            if (editId) {
+                const idx = p.meds.findIndex(item => item.id === editId);
+                if (idx !== -1) p.meds[idx] = payload;
+                addAuditLog(p.name, `修改藥品：${name}`);
+            } else {
+                p.meds.push(payload);
+                addAuditLog(p.name, `新增藥品：${name}`);
+            }
+
+            saveState();
+            closeModal("medModal");
+            renderAll();
+        }
+
+        function deleteMed(medId) {
+            const p = getActiveProfile();
+            const target = p.meds.find(m => m.id === medId);
+            if (!target) return;
+            if (!confirm(`確定要從藥單刪除「${target.name}」嗎？\n（既有的服藥歷史紀錄會保留並標示為已刪除／停用）`)) {
+                return;
+            }
+            p.meds = p.meds.filter(m => m.id !== medId);
+            p.intakeLogs.forEach(l => {
+                if (l.medId === medId || l.medName === target.name) {
+                    l.medDeleted = true;
+                }
+            });
+            addAuditLog(p.name, `刪除藥品：${target.name}`);
+            saveState();
+            renderAll();
+        }
+
+        /* Three Reads & Five Rights: Step 1 Verify, Step 2 Confirm Actual Intake */
+        function openCheckModal(medId) {
+            const p = getActiveProfile();
+            const m = p.meds.find(item => item.id === medId);
+            if (!m) return;
+            const safeUrl = isSafeHttpsUrl(m.queryUrl) ? m.queryUrl.trim() : "https://info.fda.gov.tw/MLMS/H0001.aspx";
+
+            document.getElementById("checkModalBody").innerHTML = `
+                <div class="med-detail-box" style="margin-bottom:12px;">
+                    <strong>核對對象：</strong>${escapeHtml(p.name || "未填寫")} ｜ <strong>過敏史：</strong>${escapeHtml(p.allergy || "未填寫")}
+                </div>
+                <div style="display:flex; flex-direction:column; gap:8px; margin-bottom:14px;">
+                    <label class="check-item"><input type="checkbox" class="r5-box" onchange="onR5Change()"> <span><strong>1. 核對對象正確：</strong>確認此藥袋屬於「${escapeHtml(p.name || "本人")}」。</span></label>
+                    <label class="check-item"><input type="checkbox" class="r5-box" onchange="onR5Change()"> <span><strong>2. 核對藥名與外觀：</strong>${escapeHtml(m.name)}（${escapeHtml(m.appearance || "已確認外觀")}）。</span></label>
+                    <label class="check-item"><input type="checkbox" class="r5-box" onchange="onR5Change()"> <span><strong>3. 核對劑量正確：</strong>${escapeHtml(m.dose)}。</span></label>
+                    <label class="check-item"><input type="checkbox" class="r5-box" onchange="onR5Change()"> <span><strong>4. 核對時間與途徑：</strong>${escapeHtml(m.schedule)}（${escapeHtml(m.route || "口服")}）。</span></label>
+                </div>
+                <div class="med-link-bar" style="margin-bottom:14px;">
+                    <a class="query-link" href="${escapeAttr(safeUrl)}" target="_blank" rel="noopener noreferrer">
+                        <i class="fas fa-arrow-up-right-from-square"></i> 開啟藥品查詢連結確認仿單
+                    </a>
+                </div>
+                <div style="display:flex; flex-wrap:wrap; gap:10px; justify-content:space-between; align-items:center;">
+                    <button type="button" class="btn btn-soft btn-sm" id="btnMarkChecked" disabled onclick="confirmChecklistOnly('${m.id}')">
+                        <i class="fas fa-clipboard-check"></i> 第一步：完成核對（尚未服藥）
+                    </button>
+                    <button type="button" class="btn btn-primary btn-sm" id="btnConfirmIntake" disabled onclick="confirmActualIntake('${m.id}')">
+                        <i class="fas fa-check-double"></i> 第二步：確認實際已服藥並登錄
+                    </button>
+                </div>
+                <div id="checkStepHint" style="margin-top:10px; font-size:12px; font-weight:700; color:var(--text-soft);">
+                    請先逐項勾選上方 4 項核對項目，再執行完成核對或確認實際服藥。
+                </div>
+            `;
+            openModal("checkModal");
+        }
+
+        function onR5Change() {
+            const boxes = Array.from(document.querySelectorAll(".r5-box"));
+            const allChecked = boxes.length > 0 && boxes.every(b => b.checked);
+            document.getElementById("btnMarkChecked").disabled = !allChecked;
+            document.getElementById("btnConfirmIntake").disabled = !allChecked;
+        }
+
+        function confirmChecklistOnly(medId) {
+            const p = getActiveProfile();
+            const m = p.meds.find(item => item.id === medId);
+            if (!m) return;
+            addAuditLog(p.name, `完成三讀五對核對（尚未登錄服藥）：${m.name}`);
+            saveState();
+            renderAuditLogs();
+            document.getElementById("checkStepHint").innerHTML =
+                `<span style="color:#1b4332;">✔ 已記錄「完成核對」，待實際吞服後可點擊第二步「確認實際已服藥並登錄」。</span>`;
+        }
+
+        function confirmActualIntake(medId) {
+            const p = getActiveProfile();
+            const m = p.meds.find(item => item.id === medId);
+            if (!m) return;
+            const cur = Number(m.stockCount);
+            if (Number.isFinite(cur) && cur > 0) {
+                m.stockCount = cur - 1;
+            }
+            p.intakeLogs.unshift({
+                time: getLocalDateTimeString(),
+                medId: m.id,
+                medName: m.name,
+                medDeleted: false,
+                status: "已準時服用",
+                sbp: null,
+                dbp: null,
+                hr: null,
+                bt: null,
+                nrs: null,
+                isAbnormal: false,
+                alertSummary: "",
+                vitals: "完成三讀五對核對後服藥",
+                note: "逐項核對無誤並確認實際服藥"
+            });
+            addAuditLog(p.name, `確認實際服藥並登錄：${m.name}`);
+            saveState();
+            closeModal("checkModal");
+            renderAll();
+        }
+
+        function openModal(id) {
+            document.getElementById(id).classList.add("open");
+        }
+
+        function closeModal(id) {
+            document.getElementById(id).classList.remove("open");
+        }
+
+        function escapeHtml(str) {
+            return String(str || "")
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;");
+        }
+
+        function escapeAttr(str) {
+            return escapeHtml(str).replace(/'/g, "&#39;");
+        }
+
+        renderAll();
+        const initialProfile = getActiveProfile();
+        if (!initialProfile.name || !initialProfile.name.trim()) {
+            openEditProfileModal();
+        }
+    </script>
+</body>
+</html>
